@@ -35,6 +35,10 @@ Choose by task fit rather than brand. Prefer non-interactive execution for bound
 3. State whether commits, pushes, network calls, dependency changes, secrets, deployment, and destructive actions are forbidden or explicitly authorized.
 4. Monitor actual execution and capture changed paths, command output, blockers, and any durable handle.
 5. Inspect real changes and rerun relevant checks in the parent. Worker summaries and self-reported tests are navigation aids, not proof.
+6. For read-only delegations, do not assume the prompt is an enforcement boundary. Record pre-run status for every accessible relevant checkout, then verify post-run status and any reported artifact paths; workers may create files despite explicit instructions. Keep unexpected artifacts uncommitted, report them, and move/remove them only with appropriate authorization.
+7. Revalidate live system and ecosystem claims in the parent. Guest CPU topology does not prove physical hardware, architecture-derived performance estimates are not benchmarks, and version-sensitive claims require current authoritative sources or a real probe.
+8. If the user changes a frozen premise while background workers are running, mark older results as stale for that premise. Update the integration criteria and either re-dispatch the affected lane or independently redo that portion; do not merge the old recommendation unchanged.
+9. Freeze downstream-facing contracts at callable precision: exact module paths, symbol names, signatures, serialized fields, and errors. If a dependent lane must start before its provider exists, create parent-owned stubs/protocols and contract tests first; otherwise serialize the lanes. Phrases such as “provide a suitable helper” are not frozen APIs.
 
 ## Decomposition and Parallel Implementation
 
@@ -81,6 +85,10 @@ Make review effort proportional to risk. Deterministic checks and one parent rev
 5. **Over-delegating.** Keep work serial when one agent can complete it coherently, proposed lanes are tightly coupled, or most lanes need the same files or contracts. Multiple files alone do not justify fan-out.
 6. **Parent contract drift.** Do not change interfaces or ownership underneath active workers.
 7. **Delegating integration.** Workers produce bounded outputs; the parent owns reconciliation and the final green checkpoint.
+8. **Treating “read-only” as enforced.** A worker can still write to its working directory or another accessible checkout. Compare pre/post status and verify every artifact path before declaring the lane non-mutating.
+9. **Accepting plausible hardware or performance claims.** Virtualized topology, cache reporting, physical-core assumptions, and projected tick times are frequent self-report errors. Verify live state and require executable benchmarks.
+10. **Integrating results based on superseded premises.** Background analysis may finish after a user correction or architecture decision. Identify which claims depend on the old premise and rework them explicitly.
+11. **Calling a vague capability a frozen contract.** A downstream lane cannot safely target “a deterministic bounded helper” when its module, name, signature, and error behavior are unspecified. Freeze exact callables or serialize the dependency; do not force integration to guess what workers meant.
 
 ## Completion Gate
 
@@ -89,4 +97,8 @@ Make review effort proportional to risk. Deterministic checks and one parent rev
 - [ ] Lane ownership was disjoint or workers were isolated.
 - [ ] Every prompt was self-contained.
 - [ ] Actual outputs and command results were captured.
+- [ ] Read-only lanes were checked for unexpected filesystem changes.
+- [ ] Version-, hardware-, and performance-sensitive claims were independently grounded.
+- [ ] Results produced under superseded premises were revised or re-dispatched.
+- [ ] Cross-lane APIs were frozen with exact symbols/signatures, or dependent lanes were serialized.
 - [ ] The parent inspected real changes and verified the integrated result.

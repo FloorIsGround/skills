@@ -112,6 +112,18 @@ Next skill:
 
 Adapt the form to the selected mode, but always state the decision, rationale, proposed ownership, parent responsibilities, and next workflow.
 
+## Self-Contained Lane Briefs
+
+Subagents do not inherit the parent's conversation. Every lane brief must inline the evidence contract instead of referring to "the user's claims," "the files above," or "the earlier error." Include:
+
+- the exact claims, acceptance criteria, and disputed wording to audit;
+- authoritative identifiers and concrete file paths/URLs;
+- required output language and format;
+- whether the lane is read-only or may edit;
+- verification evidence and file/line references expected in the return.
+
+For source audits, quote or enumerate every claim in the delegation payload even when the worker is also told to fetch the paper. A worker that only receives “audit the five user-supplied claims” cannot reconstruct those claims and will return a clarification request instead of useful independent evidence.
+
 ## Common Pitfalls
 
 - Over-delegating small or tightly coupled work.
@@ -121,4 +133,5 @@ Adapt the form to the selected mode, but always state the decision, rationale, p
 - Parallelizing sequential dependencies.
 - Delegating integration itself.
 - Treating worker summaries as verification.
+- Referring to parent-chat context instead of inlining exact claims, paths, and acceptance criteria.
 - Creating arbitrary lane counts to satisfy a pattern.
