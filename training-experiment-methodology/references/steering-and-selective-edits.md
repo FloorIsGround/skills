@@ -1,0 +1,18 @@
+# Steering Atlases & Selective Weight-Edit Measurements
+
+Reference for `training-experiment-methodology`. Companion to `references/neuron-intervention-validation.md`.
+
+## 1. Interpret Neuron-Steering Response Atlases by Exact Prompt
+1. **Match the user's exact viewing context first:** Filter raw records by exact prompt and layer/neuron, read matched down/baseline/up completions, and do not substitute a different prompt or conflate full-atlas coverage with per-prompt coverage.
+2. **Reconcile evidence before labeling effects:** Group exact visible completions with baseline, source/config/stats identity, token coverage, dose, cap, and termination; count conditions and unique neurons separately.
+3. **Separate identity from presentation style:** Score claimed identity/maker, warmth/enthusiasm, formality, confidence, verbosity, technical detail, and topic separately; quote exact matched excerpts first and distinguish prompt-specific shifts from cross-prompt generalization.
+4. **Check baseline themes and completeness:** Compare alleged motifs against baseline and other tested units; keep truncation, repetition, qualifiers, and affect distinct; note when both signs produce similar generic perturbation shifts.
+5. **Verify reference hook/scaling math before replicating:** Inspect actual source for hook location, residual denominator, fixed corpus-calibrated vs. per-token scaling, and prompt/decode coverage; isolate strength and coverage with matched equal-cap controls.
+6. **Measure delivered residual-stream dose:** Record projected pre-normalization strength and actual post-normalization residual change (learned norm gains, epsilon, and cast order attenuate/rotate single-coordinate offsets); include matched random-direction controls and validate any inverse-dose controller on the real quantized path.
+7. **Audit effective dose across layers before diagnosing depth onset:** Equal nominal doses yield unequal post-normalization changes across layers; inspect saved per-token vectors before launching wider nominal sweeps.
+8. **Confirm promising effects without moving goalposts:** Freeze candidate set, observables, condition matrix, selection rule, and budgets before fresh-prompt confirmation; score style/theme specificity separately from task correctness, adherence, repetition, and truncation; preserve counterexamples and treat bounded nulls honestly.
+9. **Distinguish induced self-commentary from exposed reasoning:** Treat introspective prose as observed style, not previously hidden reasoning; distinguish negative additive offsets from true zero-ablation.
+10. **Publish browsing analyses non-destructively:** Add separately versioned CPU-derived lenses and UI amendments without rewriting raw data or historical manifests.
+
+## 2. Selective Behavior Edits
+Distinguish whole-request intent from permission to modify the current clause or output slot. Require mixed target/protected clauses in both orders, lexically matched role controls, and non-identity continuations. Replay actual signed gated products, dtype casts, and normalization before treating a positive margin as safe payload delivery. Force a failed/retried tiny attempt to assert that attempt-specific paths stay isolated and the untouched baseline SHA never changes; capture the live downstream tensor for one native literal intervention, shadow calculation, and restoration, asserting returned execution provenance and final no-op equality. Preserve any no-training boundary and disclose label-conditioned algebra as supervised construction, not unsupervised discovery. Screen with `references/neuron-intervention-validation.md` before proposing native confirmation.

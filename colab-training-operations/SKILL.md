@@ -2,8 +2,9 @@
 name: colab-training-operations
 description: "Plan, run, checkpoint, or resume reproducible ML and small language model training on Google Colab through a notebook, the Colab CLI, or VS Code."
 license: MIT
+platforms: [linux, macos, windows]
 metadata:
-  author: Floor
+  author: FloorIsGround
   version: "0.1.0"
   hermes:
     category: mlops
@@ -25,7 +26,7 @@ Use this skill for ML and SLM validation runs and multi-session training on Goog
 ## Prerequisites & Usage Boundaries
 
 - **Account check before provisioning:** Verify available compute units and active sessions via **Connect -> View resources** in the browser or authenticated `colab usage` and `colab sessions` (`google-colab-cli` installed locally via `uv tool install`). Never print OAuth codes, keyring secrets, or tokens in logs or chat.
-- **Usage boundaries.** Use Colab's official notebook, CLI, or VS Code interface. Keep RL rollout engines in-process or on loopback. Check the [Colab FAQ](https://research.google.com/colaboratory/faq.html) for managed runtime restrictions and use an authorized dedicated runtime when needed.
+- **Usage boundaries.** Use Colab's official notebook, CLI, or VS Code interface. Keep RL rollout engines in-process or on loopback. Do not run external web serving, reverse tunnels/proxies, or distributed workers that violate Colab terms; check the [Colab FAQ](https://research.google.com/colaboratory/faq.html) for managed runtime restrictions and route those to an authorized dedicated runtime.
 - **Local preflight first:** Never spend compute units debugging syntax, missing imports, tokenizer masks, or save/load bugs that can be caught locally on CPU.
 
 ## Procedure

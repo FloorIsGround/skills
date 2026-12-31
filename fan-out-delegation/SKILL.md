@@ -2,12 +2,12 @@
 name: fan-out-delegation
 description: Use when deciding whether a coding, debugging, review, migration, or refactor task should remain serial, be delegated to one worker, split into parallel lanes, or become a durable multi-stage workflow. Especially relevant for independent subsystems, parallel review opportunities, repetitive migrations, or broad work likely to overload one agent context.
 version: 1.0.0
-author: Hermes Agent (Floor IsTired)
+author: FloorIsGround
 license: MIT
 metadata:
   hermes:
     tags: [delegation, fan-out, decomposition, coding, review, orchestration]
-    related_skills: [ai-coding-agent-workflows, kanban-agent-workflows]
+    related_skills: [ai-coding-agent-workflows]
 ---
 
 # Fan-Out Delegation
@@ -69,6 +69,8 @@ Before approving parallel implementation, write a provisional lane map for every
 - expected return.
 
 If meaningful ownership cannot be stated without substantial overlap, choose serial execution, isolated worktrees, or read-only proposals instead.
+
+When nested delegation is authorized, budget the entire active tree before dispatch: the lead, coordinating consultants, implementation children and advisors all consume the same global concurrency ceiling. State the permitted delegation depth, model scope, disjoint write paths and accountable owner of each shared resource in every nested brief. Reserve slots before launching children and release them only after reconciling completion; a coordinator role does not create extra capacity or reset deadlines and experiment allowances. Keep inference or other exclusive resource use under one named coordinator while CPU/read-only lanes proceed independently.
 
 ## Handoff
 
