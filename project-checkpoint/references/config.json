@@ -1,0 +1,9 @@
+{
+  "vault": "~/Documents/Project Register",
+  "session_db": "~/.hermes/state.db",
+  "hostname": "workstation",
+  "address": "192.0.2.10",
+  "overlap_hours": 48,
+  "initial_days": 14,
+  "max_messages": 120
+}
