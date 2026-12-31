@@ -1,0 +1,36 @@
+# Trust-store security audits
+
+## Scope and proof
+
+1. Treat OS bundles, language runtimes, Python virtual environments, vendored installer bundles, JVM keystores, browser revocation policy, and deployed container images as separate verification paths. A fixed host bundle does not prove its applications are protected.
+2. Retrieve the incident owner's affected certificate/SPKI list and current vendor advisories before selecting versions. Register dated sources and do not infer package freshness from a date-looking version or CA-file mtime.
+3. Parse PEM certificates to DER and compare SHA-256 fingerprints against the authoritative affected-root list. Filename matches and installed package records are only discovery: removed roots may leave files or symlinks behind, and a rebuilt Java keystore can have a new timestamp but retain distrusted roots.
+4. Use the incident owner's credential-free test endpoints or offline chains to test both direct and cross-signed paths. Preserve exit codes and differentiate certificate rejection from DNS/network failures. An HTTP success demonstrates that tested verifier still accepts that chain, not that an attacker has compromised the machine. Do not run exploit payloads or disable verification.
+5. Test the actual application's TLS verifier and trust settings after remediation. A successful curl or browser test covers only that path. Probe all published chains where feasible; a two-endpoint sample is a smoke test, not complete intermediate coverage.
+
+## Runtime inventory
+
+- Resolve systemd ExecStart, MainPID and /proc/PID/exe. Capture selected CA configuration variables only, never full process environments. NVM, embedded runtimes and custom binaries often differ from shell PATH and package-manager versions.
+- For Caddy, compare the running executable and build-info with the APT-owned executable. A custom caddy-l4 binary can remain unchanged by an otherwise successful caddy package upgrade. Record module versions, build Go version, binary metadata, package history and service start timestamp separately. File mtime is evidence of last binary change, not an authenticated install history.
+- Read live Caddy config through its configured Unix admin socket with GET /config/ and emit only route/handler/upstream metadata. Never send mutating API requests during an audit. Cross-check on-disk config, and never remove an unrelated static financial site just because a retired finance app has a similar name.
+- Inspect each reachable running container with read-only docker exec. Read its real PEM bundle and parse fingerprints. If no standard PEM file exists, record an unresolved verifier path, not a clean result. Node/Chromium and Java may still have internal stores.
+- Discover certifi metadata and cacert.pem in active service virtual environments, UV tool environments, and explicitly scoped project venvs. Use bounded path patterns or service working directories instead of recursively traversing huge model/game/cache trees. Record dormant project findings separately from running applications.
+- Inspect JVM cacerts with the runtime's keytool. The standard public truststore password is changeit; do not read application keystore secrets. Validate actual chain rejection as the final gate rather than trusting alias names alone.
+- Recheck Java and Mono stores after a successful OS CA update: their hooks can add roots without removing stale trusted aliases. For Java, resolve the actual runtime and cacerts path, back up the store, remove only aliases whose DER SHA-256 matches the authoritative incident list, and assert that all unrelated alias/fingerprint pairs are unchanged. Compile a tiny HTTPS verifier with an existing JDK if the target has only a JRE; test all incident chains and ordinary HTTPS in fresh JVMs, then separately account for cached contexts in existing Java services.
+- Compare Caddy's old-adapted, new-adapted and live-admin JSON before replacement. Run full candidate validation under the production service identity and environment without printing secrets; a matching redacted route inventory alone is insufficient. Verify the running /proc/PID/exe hash after the restart and retain a private atomic rollback binary/config.
+- Treat an expired Caddy repository signing subkey as a separate maintenance blocker from the custom executable. A renewed key can preserve the same primary and signing fingerprints: fetch through fixed trust, verify both identities and the current signed InRelease, back up and replace only its Signed-By keyring, and prove strict APT refresh succeeds. Never bypass signature or date checks.
+- Interpret proxy protocol probes against direct backend probes from the proxy host. Published Docker listeners can exist while the application backend refuses connections, and raw TCP acceptance does not establish a Minecraft or SSH protocol response. Do not start stopped games or change routes merely to make an update acceptance check green.
+- Treat pip/uv and other package managers as bootstrap dependencies with their own vendored roots. Use the vendor's verified hashes/signatures or signed distro packages to bootstrap fixed tooling. Do not assume an OS CA override removes pip's vendored trust; verify the exact distro build or apply its documented update.
+
+## Maintenance planning
+
+- Refresh package metadata only after mutation authorization. Cached simulations with stale or missing indexes can report zero upgrades on an unpatched host. Label simulated package counts as candidates, not CVE counts.
+- Plan a narrowly scoped CA/tooling pilot before broad system upgrades. Verify the exact package transaction, update/rebuild/redeploy each application layer, restart affected workers to discard cached TLS contexts, and test ordinary HTTPS plus rejected incident chains.
+- Rebuild statically compiled Go applications with the vendor's patched Go toolchain when the fix is in crypto/x509; upgrading an installed Go compiler does not change an existing binary. Verify the final deployed binary's embedded build version. A latest application release can predate the Go mitigation.
+- Preserve custom proxy modules and pinned deployment inputs, build candidates outside live paths, validate config before replacement, retain a bounded rollback binary/config, and disclose disruption to long-lived raw TCP/game/WebSocket connections.
+- Keep hypervisor maintenance separate. If a reverse-proxy container also hosts a quorum witness (such as `qnetd`), a CT/node reboot has quorum implications beyond web traffic. A targeted Caddy service restart does not require stopping `qnetd`.
+- Verify named resources directly after removals and compare unrelated container IDs, states and health against the pre-change baseline. Do not use broad Docker prune during targeted service retirement.
+
+## Collection pitfalls
+
+When launching SSH with Python subprocess, pass a single shlex.join(args) command after the hostname. OpenSSH concatenates remaining argv without preserving nested shell quoting; an unquoted sh -c script may execute its pipeline on the host rather than in the container, producing plausible but wrongly attributed evidence. Require expected identity/path markers before accepting results.
