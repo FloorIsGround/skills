@@ -1,0 +1,4 @@
+interface:
+  display_name: "VRChat Avatar Modules"
+  short_description: "Port and verify features from AvatarA and AvatarB in Unity"
+  default_prompt: "Use $vrchat-avatar-modules to adapt one feature to my private avatar and test its default look, interactions and SDK budget."

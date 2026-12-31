@@ -1,0 +1,4 @@
+interface:
+  display_name: "SpaceMolt Crafting Trees"
+  short_description: "Explore every downstream SpaceMolt crafting path"
+  default_prompt: "Use $spacemolt-crafting-trees to show every crafting path opened by aluminum and chromium."

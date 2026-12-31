@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpaceMolt crafting flowchart</title>
+<style>
+:root {
+ color-scheme:light dark;
+ --ct-text:var(--foreground,light-dark(#262a2d,#e5e9ec));
+ --ct-muted:var(--muted-foreground,light-dark(#58616a,#a3adb5));
+ --ct-border:var(--border,light-dark(#dce2e6,#373d43));
+ --ct-surface:var(--card,light-dark(#f5f7f8,#202428));
+ --ct-control:var(--secondary,light-dark(#eceff1,#2d3338));
+ --ct-material:var(--chart-1,light-dark(#357688,#79b5c6));
+ --ct-recipe:var(--chart-2,light-dark(#aa7835,#d4b37f));
+ --ct-build:var(--chart-3,light-dark(#58795f,#a0c4a7));
+}
+html,body { margin:0; padding:0; color:var(--ct-text); font-family:var(--font-sans,system-ui,sans-serif); }
+* { box-sizing:border-box; }
+#crafting-explorer { width:100%; font-size:14px; line-height:1.5; }
+#crafting-explorer h1 { margin:0; font-size:24px; font-weight:500; letter-spacing:-.025em; }
+#crafting-explorer h2 { margin:0; font-size:16px; font-weight:500; }
+#crafting-explorer p { margin:6px 0; }
+#crafting-explorer .muted { color:var(--ct-muted); }
+#crafting-explorer .product { font-size:12px; color:var(--ct-muted); margin-bottom:5px; }
+#crafting-explorer .intro { margin-bottom:18px; }
+#crafting-explorer button,#crafting-explorer input,#crafting-explorer select { font:inherit; }
+#crafting-explorer button { cursor:pointer; }
+#crafting-explorer :focus-visible { outline:2px solid var(--ct-material); outline-offset:3px; }
+#crafting-explorer .toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:8px; margin-bottom:10px; }
+#crafting-explorer .field { display:grid; gap:5px; font-size:12px; color:var(--ct-muted); min-width:0; }
+#crafting-explorer .search { flex:1 1 230px; }
+#crafting-explorer .field select,#crafting-explorer .field input,#crafting-explorer .control { color:var(--ct-text); background:var(--ct-surface); border:1px solid var(--ct-border); border-radius:6px; padding:9px 11px; min-height:42px; }
+#crafting-explorer .field input { width:100%; min-width:0; }
+#crafting-explorer .control { background:var(--ct-control); }
+#crafting-explorer .secondary { background:transparent; }
+#crafting-explorer .options { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin:12px 0; font-size:12px; color:var(--ct-muted); }
+#crafting-explorer .options label { display:flex; align-items:center; gap:6px; }
+#crafting-explorer .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--ct-muted); margin-left:auto; }
+#crafting-explorer .key { display:inline-block; width:10px; height:10px; margin-right:5px; background:var(--ct-material); border-radius:3px; }
+#crafting-explorer .key.recipe { background:var(--ct-recipe); border-radius:0; }
+#crafting-explorer .key.build { background:var(--ct-build); border-radius:0; }
+#crafting-explorer .chart-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:17px 0 9px; }
+#crafting-explorer #coverage { color:var(--ct-muted); font-size:12px; }
+#crafting-explorer .camera-controls { display:flex; align-items:center; gap:6px; }
+#crafting-explorer .camera-controls button { min-height:32px; padding:5px 10px; border:1px solid var(--ct-border); border-radius:5px; background:transparent; color:var(--ct-text); font-size:12px; }
+#crafting-explorer #zoom-level { min-width:34px; text-align:center; color:var(--ct-muted); font-size:12px; font-variant-numeric:tabular-nums; }
+#crafting-explorer .canvas { border:1px solid var(--ct-border); border-radius:8px; overflow:hidden; position:relative; }
+#crafting-explorer #flow { display:block; width:100%; height:620px; touch-action:none; cursor:grab; }
+#crafting-explorer #flow:active { cursor:grabbing; }
+#crafting-explorer .edge { fill:none; stroke:var(--ct-muted); stroke-width:.7; vector-effect:non-scaling-stroke; opacity:.55; }
+#crafting-explorer .edge.external { stroke-dasharray:4 4; }
+#crafting-explorer .edge.selected { stroke:var(--ct-material); stroke-width:2.5; }
+#crafting-explorer .node { cursor:pointer; }
+#crafting-explorer .node rect { fill:var(--ct-surface); stroke:var(--ct-material); stroke-width:1; }
+#crafting-explorer .node.recipe rect { stroke:var(--ct-recipe); fill:color-mix(in srgb,var(--ct-recipe) 12%,var(--ct-surface)); }
+#crafting-explorer .node.build rect { stroke:var(--ct-build); }
+#crafting-explorer .node.external rect { stroke:var(--ct-muted); stroke-dasharray:4 3; }
+#crafting-explorer .node.root rect { fill:color-mix(in srgb,var(--ct-material) 25%,var(--ct-surface)); stroke-width:2.5; }
+#crafting-explorer .node.selected rect { stroke:var(--ct-text); stroke-width:3; }
+#crafting-explorer .node text { fill:var(--ct-text); font-size:11px; pointer-events:none; }
+#crafting-explorer .node .kind-label { font-size:9px; fill:var(--ct-muted); }
+#crafting-explorer .overview .node text { display:none; }
+#crafting-explorer .overview .node rect { fill:var(--ct-material); fill-opacity:.65; }
+#crafting-explorer .overview .node.recipe rect { fill:var(--ct-recipe); }
+#crafting-explorer .minimap { position:absolute; right:12px; bottom:12px; width:132px; padding:8px; background:var(--ct-surface); border:1px solid var(--ct-border); border-radius:6px; }
+#crafting-explorer .minimap span { display:block; font-size:10px; color:var(--ct-muted); margin-bottom:5px; }
+#crafting-explorer #minimap { width:100%; height:112px; display:block; cursor:crosshair; }
+#crafting-explorer #minimap .mini-node { fill:var(--ct-material); }
+#crafting-explorer #minimap .mini-recipe { fill:var(--ct-recipe); }
+#crafting-explorer #mini-view { fill:var(--ct-material); fill-opacity:.12; stroke:var(--ct-text); stroke-width:1; vector-effect:non-scaling-stroke; }
+#crafting-explorer .chart-note { font-size:12px; color:var(--ct-muted); margin:9px 0 16px; }
+#crafting-explorer #status { font-size:12px; color:var(--ct-muted); margin:8px 0; }
+#crafting-explorer .inspector { padding:16px; background:var(--ct-surface); border-radius:8px; }
+#crafting-explorer .inspector-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
+#crafting-explorer .inspector-heading .control { min-height:32px; padding:5px 9px; font-size:12px; }
+#crafting-explorer .kind { font-size:12px; color:var(--ct-muted); margin-bottom:4px; }
+#crafting-explorer .ingredients { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:12px; }
+#crafting-explorer .ingredient-label { color:var(--ct-muted); font-size:12px; margin-bottom:6px; }
+#crafting-explorer .ingredient { display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-bottom:1px solid var(--ct-border); }
+#crafting-explorer .quantity { font-variant-numeric:tabular-nums; }
+#crafting-explorer .venue { margin-top:12px; color:var(--ct-muted); font-size:12px; overflow-wrap:anywhere; }
+#crafting-explorer .links { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+#crafting-explorer .links button { background:transparent; color:var(--ct-text); border:1px solid var(--ct-border); border-radius:5px; padding:6px 9px; font-size:12px; }
+#crafting-explorer code { font:11px var(--font-mono,ui-monospace,monospace); overflow-wrap:anywhere; }
+#crafting-explorer footer { color:var(--ct-muted); font-size:12px; margin-top:15px; }
+@media(max-width:480px) {
+ #crafting-explorer .toolbar .field { flex:1 1 100%; }
+ #crafting-explorer #flow { height:540px; }
+ #crafting-explorer .legend { margin-left:0; }
+ #crafting-explorer .ingredients { grid-template-columns:1fr; gap:14px; }
+ #crafting-explorer .camera-controls { flex-wrap:wrap; }
+}
+</style>
+</head>
+<body>
+<main id="crafting-explorer">
+ <header class="intro"><div class="product">SpaceMolt · Industry</div><h1>Crafting flowchart</h1><p class="muted">Every downstream recipe, connected from raw material to finished output.</p></header>
+ <form id="destination-form" class="toolbar">
+  <label class="field">Starting material<select id="scope"></select></label>
+  <label class="field search">Find an output or recipe<input id="destination" list="destinations" placeholder="Search a material or recipe" autocomplete="off"></label>
+  <datalist id="destinations"></datalist>
+  <button class="control" type="submit">Trace paths</button><button class="control secondary" type="button" id="reset">All paths</button>
+ </form>
+ <div class="options"><label><input type="checkbox" id="other-inputs">Other ingredients</label><label><input type="checkbox" id="show-builds">Construction endpoints</label><div class="legend"><span><i class="key"></i>Material</span><span><i class="key recipe"></i>Recipe</span><span><i class="key build"></i>Construction</span></div></div>
+ <div class="chart-head"><div id="coverage"></div><div class="camera-controls"><button id="zoom-out" type="button" aria-label="Zoom out">−</button><span id="zoom-level"></span><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="fit" type="button">Fit complete chart</button><button id="start" type="button">Start at material</button></div></div>
+ <div class="canvas"><svg id="flow" role="img" aria-label="Complete downstream material and crafting recipe flowchart. Use zoom, pan, search, or the inspector to explore." tabindex="0"><defs><marker id="arrow" viewBox="0 -4 8 8" refX="7" refY="0" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,-4L8,0L0,4" fill="var(--ct-muted)"/></marker></defs><g id="camera"><g id="edges"></g><g id="nodes"></g></g></svg><div class="minimap"><span>Complete network</span><svg id="minimap" role="img" aria-label="Complete network overview; click to navigate"><g id="mini-nodes"></g><rect id="mini-view"/></svg></div></div>
+ <p class="chart-note">Drag to pan · Scroll or pinch to zoom · Select a node for quantities and facilities. The minimap shows the complete network.</p>
+ <div id="status" role="status" aria-live="polite">Loading catalog…</div>
+ <section id="inspector" class="inspector" aria-label="Selected material or recipe"></section>
+ <footer id="provenance"></footer>
+</main>
+<script id="catalog-data" type="application/octet-stream">__GRAPH_DATA__</script>
+<script>
+(async () => {
+ 'use strict';
+ const packed=Uint8Array.from(atob(document.getElementById('catalog-data').textContent),c=>c.charCodeAt(0));
+ const data=JSON.parse(await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+ const $=id=>document.getElementById(id);
+ const svg=$('flow'), camera=$('camera'), status=$('status'), scope=$('scope'), input=$('destination');
+ const name=id=>data.items[id]||id;
+ const allReach=new Set(Object.values(data.reach).flatMap(row=>row.items));
+ const reverse=new Map();
+ for(const [id,r] of Object.entries(data.recipes))for(const [out] of r.outputs){if(!reverse.has(out))reverse.set(out,[]);reverse.get(out).push(id);}
+ let filter=null,graph=null,selected=null,width=728,height=620,view={x:0,y:0,k:1};
+ const pointers=new Map(); let gesture=null,moved=false;
+ function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+ function s(tag,attrs){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;}
+ function button(label,action){const b=el('button','',label);b.type='button';b.addEventListener('click',action);return b;}
+ function activeRoots(){return scope.value==='all'?data.roots:[scope.value];}
+ function ancestorFilter(target,kind){
+  const initial=kind==='recipe'?data.recipes[target].inputs.map(x=>x[0]):kind==='build'?data.construction[target].inputs.map(x=>x[0]):[target];
+  const items=new Set(initial.filter(id=>allReach.has(id))),recipes=new Set(kind==='recipe'?[target]:[]),queue=[...items];
+  for(let i=0;i<queue.length;i++)for(const id of reverse.get(queue[i])||[]){recipes.add(id);for(const [item] of data.recipes[id].inputs)if(allReach.has(item)&&!items.has(item)){items.add(item);queue.push(item);}}
+  if(kind==='recipe')for(const [item] of data.recipes[target].outputs)items.add(item);
+  return {items,recipes,builds:new Set(kind==='build'?[target]:[])};
+ }
+ function makeGraph(){
+  const roots=activeRoots(),items=new Set(),recipes=new Set(),depth=new Map();
+  for(const root of roots){const reach=data.reach[root];for(const id of reach.items){if(!filter||filter.items.has(id))items.add(id);depth.set(id,Math.min(depth.get(id)??Infinity,reach.depths[id]));}for(const id of reach.recipes)if(!filter||filter.recipes.has(id))recipes.add(id);}
+  // Owned intermediates retain their stock labels without collapsing every
+  // recipe that consumes them into the first visual column.
+  const rankRoots=roots.filter(root=>!reverse.has(root));
+  if(rankRoots.length&&rankRoots.length<roots.length)for(const item of items){const ranks=rankRoots.map(root=>data.reach[root].depths[item]).filter(value=>value!==undefined);if(ranks.length)depth.set(item,Math.min(...ranks));}
+  const nodes=new Map(),edges=[];
+  for(const id of items)nodes.set('i:'+id,{key:'i:'+id,id,kind:'item',label:name(id),level:2*depth.get(id),root:roots.includes(id)});
+  for(const id of recipes){const r=data.recipes[id],inputs=r.inputs.filter(([item])=>items.has(item));if(!inputs.length)continue;
+   const level=2*Math.min(...inputs.map(([item])=>depth.get(item)))+1;
+   nodes.set('r:'+id,{key:'r:'+id,id,kind:'recipe',label:r.name,level});
+   for(const [item,qty] of r.inputs){
+    if(!nodes.has('i:'+item)&&$('other-inputs').checked)nodes.set('i:'+item,{key:'i:'+item,id:item,kind:'external',label:name(item),level:0});
+    if(nodes.has('i:'+item))edges.push({from:'i:'+item,to:'r:'+id,qty,external:!items.has(item)});
+   }
+   for(const [item,qty] of r.outputs)if(nodes.has('i:'+item))edges.push({from:'r:'+id,to:'i:'+item,qty});
+  }
+  if($('show-builds').checked)for(const [id,row] of Object.entries(data.construction)){
+   if(filter&&!filter.builds.has(id))continue;
+   const supplied=row.inputs.filter(([item])=>items.has(item));if(!supplied.length)continue;
+   nodes.set('b:'+id,{key:'b:'+id,id,kind:'build',label:row.name,level:2*Math.min(...supplied.map(([item])=>depth.get(item)))+1});
+   for(const [item,qty] of row.inputs){if(!nodes.has('i:'+item)&&$('other-inputs').checked)nodes.set('i:'+item,{key:'i:'+item,id:item,kind:'external',label:name(item),level:0});if(nodes.has('i:'+item))edges.push({from:'i:'+item,to:'b:'+id,qty,external:!items.has(item)});}
+  }
+  const layers=new Map(),neighbors=new Map();
+  for(const node of nodes.values()){if(!layers.has(node.level))layers.set(node.level,[]);layers.get(node.level).push(node);neighbors.set(node.key,[]);}
+  for(const e of edges){neighbors.get(e.from).push(e.to);neighbors.get(e.to).push(e.from);}
+  const levels=[...layers.keys()].sort((a,b)=>a-b);
+  for(const layer of layers.values()){layer.sort((a,b)=>Number(b.root)-Number(a.root)||a.label.localeCompare(b.label));layer.forEach((node,index)=>node.order=index);}
+  for(let sweep=0;sweep<6;sweep++)for(const level of sweep%2?[...levels].reverse():levels){
+   const layer=layers.get(level);for(const node of layer){const adjacent=neighbors.get(node.key).map(key=>nodes.get(key)).filter(n=>sweep%2?n.level>level:n.level<level);node.score=adjacent.length?adjacent.reduce((sum,n)=>sum+n.order,0)/adjacent.length:node.order;}
+   layer.sort((a,b)=>a.score-b.score||a.label.localeCompare(b.label));layer.forEach((node,index)=>node.order=index);
+  }
+  const maxRows=Math.max(1,...[...layers.values()].map(rows=>rows.length));
+  for(const [level,layer] of layers)layer.forEach((node,index)=>{node.x=level*205+25;node.y=(index+(maxRows-layer.length)/2)*48+25;node.w=158;node.h=34;});
+  return {nodes,edges,w:(Math.max(0,...levels)+1)*205+25,h:maxRows*48+50};
+ }
+ function cameraUpdate(){camera.setAttribute('transform',`translate(${view.x},${view.y}) scale(${view.k})`);svg.classList.toggle('overview',view.k<.38);$('zoom-level').textContent=Math.round(view.k*100)+'%';const box=$('mini-view');box.setAttribute('x',-view.x/view.k);box.setAttribute('y',-view.y/view.k);box.setAttribute('width',width/view.k);box.setAttribute('height',height/view.k);}
+ function fit(){if(!graph)return;view.k=Math.min((width-36)/graph.w,(height-36)/graph.h,1);view.x=(width-graph.w*view.k)/2;view.y=(height-graph.h*view.k)/2;cameraUpdate();}
+ function zoom(factor,x=width/2,y=height/2){const k=Math.min(3,Math.max(.002,view.k*factor));view.x=x-(x-view.x)*k/view.k;view.y=y-(y-view.y)*k/view.k;view.k=k;cameraUpdate();}
+ function center(key){const node=graph.nodes.get(key);if(!node)return;view.k=.9;view.x=width/2-(node.x+node.w/2)*view.k;view.y=height/2-(node.y+node.h/2)*view.k;cameraUpdate();}
+ function startView(){const root=graph.nodes.get('i:'+activeRoots()[0]);if(!root){fit();return;}view.k=Math.min(1,(width-45)/580);view.x=22-root.x*view.k;view.y=height*.43-(root.y+root.h/2)*view.k;cameraUpdate();}
+ function ingredientColumn(label,amounts){const col=el('div');col.append(el('div','ingredient-label',label));for(const [id,qty] of amounts){const row=el('div','ingredient');row.append(el('span','',name(id)),el('span','quantity',qty));col.append(row);}return col;}
+ function select(key,focus=false){
+  const node=graph.nodes.get(key);if(!node)return;selected=key;
+  for(const n of $('nodes').children)n.classList.toggle('selected',n.dataset.key===key);
+  for(const edge of $('edges').children)edge.classList.toggle('selected',edge.dataset.from===key||edge.dataset.to===key);
+  const panel=$('inspector');panel.replaceChildren();panel.append(el('div','kind',node.root?'Starting material':node.kind==='recipe'?'Crafting recipe':node.kind==='build'?'Construction endpoint':node.kind==='external'?'Additional ingredient':'Material'));
+  const header=el('div','inspector-heading');header.append(el('h2','',node.label),button('Center on chart',()=>center(key)));panel.append(header);
+  if(Object.hasOwn(data.inventory||{},node.id))panel.append(el('p','',`Starting stock: ${data.inventory[node.id]} · supplied snapshot`));
+  if(node.kind==='recipe'){
+   const r=data.recipes[node.id],cols=el('div','ingredients');cols.append(ingredientColumn('Requires / run',r.inputs),ingredientColumn('Produces / run',r.outputs));panel.append(cols);
+   if(r.fuel_output)panel.append(el('p','',r.fuel_output+' fuel into tank per run'));
+   const venues=[];if(r.workshop)venues.push('Station workshop');venues.push(...r.venues.map(id=>data.venues[id]||id),...r.passive);
+   panel.append(el('p','venue',venues.length?'Venues: '+venues.join(' · '):'Venue unspecified in catalog.'));
+  }else if(node.kind==='build'){panel.append(ingredientColumn('Build materials',data.construction[node.id].inputs));panel.append(el('p','venue','Construction is terminal. Credits, access and other build restrictions are not evaluated.'));
+  }else{
+   const uses=(data.consumers[node.id]||[]).filter(id=>graph.nodes.has('r:'+id)),links=el('div','links');
+   panel.append(el('p','muted',`${uses.length} direct recipe${uses.length===1?'':'s'} in this view. Select a recipe to inspect all its inputs and outputs.`));
+   for(const id of uses)links.append(button(data.recipes[id].name,()=>select('r:'+id,true)));panel.append(links);
+   if(data.build_counts[node.id])panel.append(el('p','venue',`${data.build_counts[node.id]} construction uses available with “Construction endpoints”.`));
+  }
+  panel.append(el('code','muted',node.id));if(focus)center(key);
+ }
+ function draw(){
+  graph=makeGraph();$('nodes').replaceChildren();$('edges').replaceChildren();
+  for(const edge of graph.edges){const a=graph.nodes.get(edge.from),b=graph.nodes.get(edge.to),x=a.x+a.w,y=a.y+a.h/2,tx=b.x,ty=b.y+b.h/2;
+   const path=s('path',{class:'edge'+(edge.external?' external':''),d:tx>x?`M${x},${y} C${(x+tx)/2},${y} ${(x+tx)/2},${ty} ${tx},${ty}`:`M${x},${y} C${x+70},${y-55} ${tx-70},${ty-55} ${tx},${ty}`,'marker-end':'url(#arrow)'});
+   const title=s('title',{});title.textContent=`${a.label} → ${b.label} · ${edge.qty}`;path.append(title);path.dataset.from=edge.from;path.dataset.to=edge.to;$('edges').append(path);
+  }
+  for(const node of graph.nodes.values()){
+   const group=s('g',{class:'node '+node.kind+(node.root?' root':''),transform:`translate(${node.x},${node.y})`,'data-key':node.key,role:'button','aria-label':node.kind+': '+node.label});
+   group.append(s('rect',{width:node.w,height:node.h,rx:node.kind==='recipe'||node.kind==='build'?2:7}));
+   const label=s('text',{x:8,y:14});label.textContent=node.label.length>23?node.label.slice(0,21)+'…':node.label;
+   const kind=s('text',{x:8,y:27,class:'kind-label'});kind.textContent=node.root?(Object.hasOwn(data.inventory||{},node.id)?`${data.inventory[node.id]} in starting stock`:'Starting material'):node.kind==='recipe'?'Recipe':node.kind==='build'?'Construction':node.kind==='external'?'Other ingredient':'Material';
+   const title=s('title',{});title.textContent=node.label;group.append(label,kind,title);$('nodes').append(group);
+  }
+  const materials=[...graph.nodes.values()].filter(n=>n.kind==='item').length,recipes=[...graph.nodes.values()].filter(n=>n.kind==='recipe').length;
+  $('coverage').textContent=`${materials} materials · ${recipes} recipes · ${graph.edges.length} flows`;
+  $('minimap').setAttribute('viewBox',`0 0 ${graph.w} ${graph.h}`);$('mini-nodes').replaceChildren();
+  for(const n of graph.nodes.values())$('mini-nodes').append(s('rect',{x:n.x,y:n.y,width:n.w,height:n.h,class:n.kind==='recipe'?'mini-recipe':'mini-node'}));
+  if(filter)fit();else startView();const first='i:'+activeRoots()[0];if(graph.nodes.has(selected))select(selected);else if(graph.nodes.has(first))select(first);else $('inspector').textContent='No path from this starting material to the destination.';
+ }
+ scope.append(new Option('All starting materials','all'));for(const root of data.roots)scope.append(new Option(name(root)+(Object.hasOwn(data.inventory||{},root)?` (${data.inventory[root]})`:''),root));
+ const destinations=[...[...allReach].map(id=>({id,label:name(id),kind:'item'})),...Object.entries(data.recipes).map(([id,r])=>({id,label:r.name,kind:'recipe'})),...Object.entries(data.construction).map(([id,r])=>({id,label:r.name,kind:'build'}))];
+ for(const entry of destinations){const option=el('option');option.value=entry.id;option.label=entry.label+' · '+entry.kind;$('destinations').append(option);}
+ $('destination-form').addEventListener('submit',event=>{
+  event.preventDefault();const query=input.value.trim().toLowerCase();if(!query){reset();return;}
+  let matches=destinations.filter(n=>n.id.toLowerCase()===query);if(!matches.length)matches=destinations.filter(n=>n.label.toLowerCase()===query);
+  if(matches.length!==1){status.textContent=matches.length?'Choose an exact ID to distinguish matching names.':'No matching material or recipe in this catalog view.';return;}
+  const target=matches[0];filter=ancestorFilter(target.id,target.kind);if(target.kind==='build')$('show-builds').checked=true;
+  selected=(target.kind==='item'?'i:':target.kind==='recipe'?'r:':'b:')+target.id;
+  status.textContent='Every branch leading to '+target.label+'. Select All paths to restore the complete chart.';draw();
+ });
+ function reset(){input.value='';filter=null;status.textContent='Complete downstream graph. Other ingredients are always listed in the recipe inspector.';draw();}
+ $('reset').addEventListener('click',reset);scope.addEventListener('change',draw);$('other-inputs').addEventListener('change',draw);$('show-builds').addEventListener('change',draw);
+ $('fit').addEventListener('click',fit);$('start').addEventListener('click',()=>{select('i:'+activeRoots()[0]);startView();});$('zoom-in').addEventListener('click',()=>zoom(1.6));$('zoom-out').addEventListener('click',()=>zoom(1/1.6));
+ $('minimap').addEventListener('click',event=>{const point=new DOMPoint(event.clientX,event.clientY).matrixTransform($('minimap').getScreenCTM().inverse());view.x=width/2-point.x*view.k;view.y=height/2-point.y*view.k;cameraUpdate();});
+ svg.addEventListener('wheel',event=>{event.preventDefault();const r=svg.getBoundingClientRect();zoom(Math.exp(-event.deltaY*.002),event.clientX-r.left,event.clientY-r.top);},{passive:false});
+ function local(event){const r=svg.getBoundingClientRect();return {x:event.clientX-r.left,y:event.clientY-r.top};}
+ function snapshot(){const points=[...pointers.values()];if(points.length===1)gesture={point:points[0],view:{...view}};else if(points.length>=2){const [a,b]=points;gesture={center:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},distance:Math.hypot(a.x-b.x,a.y-b.y),view:{...view}};}}
+ svg.addEventListener('pointerdown',event=>{if(event.button!==0)return;pointers.set(event.pointerId,local(event));svg.setPointerCapture(event.pointerId);moved=false;snapshot();});
+ svg.addEventListener('pointermove',event=>{if(!pointers.has(event.pointerId)||!gesture)return;pointers.set(event.pointerId,local(event));const points=[...pointers.values()];
+  if(points.length===1&&gesture.point){const dx=points[0].x-gesture.point.x,dy=points[0].y-gesture.point.y;if(Math.hypot(dx,dy)>4)moved=true;view.x=gesture.view.x+dx;view.y=gesture.view.y+dy;}
+  else if(points.length>=2&&gesture.center){moved=true;const [a,b]=points,c={x:(a.x+b.x)/2,y:(a.y+b.y)/2},k=Math.min(3,Math.max(.002,gesture.view.k*Math.hypot(a.x-b.x,a.y-b.y)/Math.max(1,gesture.distance)));view.k=k;view.x=c.x-(gesture.center.x-gesture.view.x)*k/gesture.view.k;view.y=c.y-(gesture.center.y-gesture.view.y)*k/gesture.view.k;}
+  cameraUpdate();
+ });
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(type,event=>{if(type==='pointerup'&&!moved){const node=document.elementFromPoint(event.clientX,event.clientY)?.closest('.node');if(node)select(node.dataset.key);}pointers.delete(event.pointerId);if(pointers.size)snapshot();else gesture=null;});
+ svg.addEventListener('keydown',event=>{if(['+','=','-','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','0'].includes(event.key)){event.preventDefault();if(event.key==='+'||event.key==='=')zoom(1.4);else if(event.key==='-')zoom(1/1.4);else if(event.key==='0')fit();else{view.x+=event.key==='ArrowLeft'?40:event.key==='ArrowRight'?-40:0;view.y+=event.key==='ArrowUp'?40:event.key==='ArrowDown'?-40:0;cameraUpdate();}}});
+ const observer=new ResizeObserver(()=>{const changed=width!==svg.clientWidth||height!==svg.clientHeight;width=svg.clientWidth;height=svg.clientHeight;svg.setAttribute('viewBox',`0 0 ${width} ${height}`);if(graph&&changed){if(filter)fit();else startView();}});observer.observe(svg);
+ const p=data.provenance||{};$('provenance').textContent=`Catalog ${data.version}${p.retrieved_at?' · '+p.retrieved_at.slice(0,10)+' snapshot':''}. Per-run quantities; access and costs are not evaluated. Cycles remain visible as returning arrows.`;
+ if(data.inventory_label)$('provenance').append(el('p','',`Starting stock: ${data.inventory_label}. Quantities label the supplied snapshot; they do not limit downstream paths or simulate shared-stock consumption.`));
+ width=svg.clientWidth;height=svg.clientHeight;svg.setAttribute('viewBox',`0 0 ${width} ${height}`);reset();
+})().catch(error=>{document.getElementById('status').textContent='Could not load chart: '+error.message;});
+</script>
+</body>
+</html>
